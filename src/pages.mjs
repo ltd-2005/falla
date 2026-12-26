@@ -53,7 +53,7 @@ const three = (body) => (body.match(/data-stage="(\w+)"(?: data-model="(\w+)")?/
 // what the page needs first, asked for before any script has run
 const LITE = `(matchMedia('(pointer:coarse)').matches||navigator.hardwareConcurrency<=4||/2g|3g/.test((navigator.connection||{}).effectiveType)||(navigator.connection||{}).saveData)`;
 const SHOW = `(function(){var c=navigator.connection||{},s=c.saveData||/2g|3g/.test(c.effectiveType||'')||(c.downlink>0&&c.downlink<3);document.querySelectorAll('[data-open] img').forEach(function(i){var b=i.closest('.ph').getBoundingClientRect();if(b.top>innerHeight||!b.width)return;var n=Math.max(i.offsetWidth,i.offsetHeight*i.dataset.r)*Math.min(s?1:2,devicePixelRatio||1)*.9,w=i.dataset.w.split(' ').map(Number),k=w.find(function(x){return x>=n})||w[w.length-1];i.fetchPriority='high';i.dataset.on=k;i.src='images/'+i.dataset.f+'-'+k+'.webp'})})()`;
-export function layout({ file, name, desc, body, theme = 'ink', cls = '' }, { chunks = [], packed } = {}) {
+export function layout({ file, name, desc, body, theme = 'ink', cls = '' }, { chunks = [], packed, stamp = '', models = '' } = {}) {
   const [stage, model] = three(body), glb = stage && (model || 'coat');
   return `<!DOCTYPE html>
 <html lang="en" data-theme="${theme}">
@@ -67,9 +67,9 @@ export function layout({ file, name, desc, body, theme = 'ink', cls = '' }, { ch
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%230a0a0a'/%3E%3Cpath d='M5 21H27' stroke='%23e6df3a' stroke-width='3' stroke-dasharray='5 3.5'/%3E%3Cpath d='M5 12H27' stroke='%23f5f3ef' stroke-width='6'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/zalando-sans-expanded.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/zalando-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="main.js">${stage ? chunks.map((c) => `<link rel="modulepreload" href="${c}">`).join('') : ''}
-<link rel="stylesheet" href="site.css">
-<script>window.__lite=${LITE};${glb && !packed ? `(function(){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href='models/${glb}'+(window.__lite?'-lite':'')+'.glb';document.head.append(l)})();` : ''}(function(d){d.classList.add('js');try{if(!sessionStorage.falla)d.classList.add('intro')}catch(e){}setTimeout(function(){if(!window.__falla){d.classList.remove('js','intro');document.querySelectorAll('img[data-f]').forEach(function(i){i.src='images/'+i.dataset.f+'-'+i.dataset.w.split(' ').pop()+'.webp'})}},6000)})(document.documentElement)</script>
+<link rel="modulepreload" href="main.js?${stamp}">${stage ? chunks.map((c) => `<link rel="modulepreload" href="${c}">`).join('') : ''}
+<link rel="stylesheet" href="site.css?${stamp}">
+<script>window.__lite=${LITE};${glb && !packed ? `(function(){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href='models/${glb}'+(window.__lite?'-lite':'')+'.glb?${models}';document.head.append(l)})();` : ''}(function(d){d.classList.add('js');try{if(!sessionStorage.falla)d.classList.add('intro')}catch(e){}setTimeout(function(){if(!window.__falla){d.classList.remove('js','intro');document.querySelectorAll('img[data-f]').forEach(function(i){i.src='images/'+i.dataset.f+'-'+i.dataset.w.split(' ').pop()+'.webp'})}},6000)})(document.documentElement)</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -82,7 +82,7 @@ ${footer}
 <div class="intr" aria-hidden="true"><div class="in-w"><span class="in-o">fålla</span><span class="in-f">fålla</span></div><i class="in-l"></i><b class="in-n">0</b><button type="button" class="lnk" data-skip>${roll('Skip')}</button></div>
 ${dialogs}
 <script type="application/json" id="looks">${lookData}</script>
-<script type="module" src="main.js"></script>
+<script type="module" src="main.js?${stamp}"></script>
 </body>
 </html>`;
 }

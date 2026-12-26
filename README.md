@@ -12,8 +12,8 @@ A fictional Swedish clothing brand. Static site, no framework.
 - Prompts for all 50 photos: `PHOTOS.md`, in eight batches. `npm run prompts` writes it again from the photo list and the crops measured on the built site (serve `dist/` on port 8123 first).
 - Add photos: name each file with its prompt number, for example `12-isdal-snow-shop.jpg`, put them in a folder and run `npm run photos -- <folder>` (add `--trim` to cut a plain border). Numbers follow the batches, and the number may be left out if the rest of the name is right. The originals land in `photos/`, the web sizes in `public/images/`, which is generated and not in git.
 - `npm run placeholders` redraws all 50 placeholders in `photos/`, so it overwrites real photos there.
-- `scripts/pack-models.mjs` makes the full and the light copy of each 3D model. Phones and slow connections get the light one.
+- `scripts/clean-models.mjs <folder>` turns the three downloaded garments into the ones on the site: it smooths the scans, evens out the colour, models the coat buttons, matches the jacket sleeves, adds the woven surfaces, and writes a full and a light copy of each. The downloaded originals are in the first commit, under `public/models/`.
 - `public/sw.js` keeps photos and models in the visitor's browser. Add `?nosw` to the address to rule it out when something looks old.
 - Checks (need Chromium in `CHROME_PATH` and a local server): `scripts/check.mjs`, `scripts/clip.mjs`, `scripts/shots.mjs`.
 
-3D models, CC BY 4.0, credited on the site: "Wool Coat" by 3DECraft, "Puffer Jacket" by sivayuce, "Beanie" by oluwaphemi (Sketchfab). Labels on the coat were painted out.
+3D models, CC BY 4.0, credited on the site: "Wool Coat" by 3DECraft, "Puffer Jacket" by sivayuce, "Beanie" by oluwaphemi (Sketchfab). All three were changed: shapes smoothed, surfaces replaced, one jacket sleeve mirrored, and labels removed from the coat.
