@@ -5,7 +5,9 @@
   "main": "index.js",
   "scripts": {
     "build": "node build.mjs",
-    "placeholders": "node scripts/placeholders.mjs"
+    "placeholders": "node scripts/placeholders.mjs",
+    "photos": "node scripts/photos.mjs",
+    "prompts": "node scripts/prompts.mjs"
   },
   "keywords": [],
   "author": "",

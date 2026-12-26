@@ -8,4 +8,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - uses: actions/cache@v4 # web copies of the photos: only changed ones are encoded again
+        with:
+          path: public/images
+          key: photos-${{ hashFiles('photos/**', 'scripts/photos.mjs') }}
+          restore-keys: photos-
       - run: npm run build
