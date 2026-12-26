@@ -5,7 +5,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 // tile: how often the cloth repeats (per unit of size for the coat, per texture sheet for the others). slope: how deep the weave looks. shade: how much its valleys darken
 const SPEC = {
-  coat: { h: 2.5, tint: '#8f9092', sheen: '#a8a7a3', sh: .35, rough: .95, tile: 4.6, slope: .75, shade: .8, solid: true },
+  coat: { h: 2.5, tint: '#929292', sheen: '#8d8478', sh: .1, rough: .95, tile: 4.6, slope: .75, shade: .8, solid: true },
   jacket: { h: 2.35, sheen: '#c4543c', sh: .3, rough: .92, tile: 13, slope: .7, shade: .55 },
   beanie: { h: 1.65, tint: '#827d74', sheen: '#e8e6e0', sh: .25, rough: 1, tile: 26, slope: .8, shade: .6 },
 };
@@ -18,7 +18,7 @@ function studio() {
   // softboxes for reflections and fill: one large warm key, a cool strip behind, a dim floor
   const s = new THREE.Scene(), box = (c, i, x, y, z, w, h) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
   s.background = new THREE.Color('#1c1b1a');
-  box('#fff1dc', 9, 4, 4, 5, 5, 4); box('#e6ebf2', 4.5, -5, 2, -3, 2, 6); box('#ffe9cf', 5, 5.5, 1, -3.5, 1.5, 6); box('#ffffff', 1.6, -5, 0, 4, 4, 5); box('#8a8378', 1, 0, -5, 0, 9, 9);
+  box('#fff1dc', 9, 4, 4, 5, 5, 4); box('#efece6', 3, -5, 2, -3, 2, 6); box('#ffe9cf', 5, 5.5, 1, -3.5, 1.5, 6); box('#ffffff', 1.6, -5, 0, 4, 4, 5); box('#8a8378', 1, 0, -5, 0, 9, 9);
   const p = new THREE.PMREMGenerator(R), t = p.fromScene(s, .03).texture; p.dispose(); return t;
 }
 export function init(isLow, l) {
@@ -27,7 +27,7 @@ export function init(isLow, l) {
   R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.12; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false;
   scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(26, 1, .1, 40); cam.position.z = 7.4; env = scene.environment = studio(); scene.environmentIntensity = .8;
   key = new THREE.DirectionalLight('#ffe8c9', 3.4); key.position.set(2.5, 3.4, 4); key.castShadow = true; key.shadow.mapSize.setScalar(SHADOW[lvl]); Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: .5, far: 12 }); key.shadow.bias = -.0004; key.shadow.normalBias = .012; key.shadow.radius = 3; scene.add(key);
-  rim = new THREE.DirectionalLight('#e4eaf2', 2.4); rim.position.set(-3.4, 2.2, -3.2); scene.add(rim); const r2 = new THREE.DirectionalLight('#ffdcb0', 2.4); r2.position.set(3.6, 1.4, -3); scene.add(r2);
+  rim = new THREE.DirectionalLight('#efe9df', 1.5); rim.position.set(-3.4, 2.2, -3.2); scene.add(rim); const r2 = new THREE.DirectionalLight('#ffdcb0', 2.4); r2.position.set(3.6, 1.4, -3); scene.add(r2);
   return R;
 }
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
