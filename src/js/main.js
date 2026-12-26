@@ -3,7 +3,7 @@ import { SplitText } from 'gsap/SplitText';
 import { Flip } from 'gsap/Flip';
 import Lenis from 'lenis';
 import { makeFabric, weave, THEMES } from './fabric.js';
-import { load, prime, after, add as addPhoto } from './photos.js';
+import { hint, load, prime, after, add as addPhoto } from './photos.js';
 import { shape } from '../garments.mjs';
 
 gsap.registerPlugin(SplitText, Flip); gsap.ticker.lagSmoothing(0);
@@ -98,7 +98,10 @@ function arcs(r) {
     listen(a, 'pointerdown', (e) => { drag = e.clientX; moved = 0; }); listen(window, 'pointermove', (e) => { if (drag === null) return; const d = e.clientX - drag; drag = e.clientX; moved += Math.abs(d); v = -d / 260; pos += v; }); listen(window, 'pointerup', () => (drag = null)); listen(window, 'pointercancel', () => (drag = null)); a.addEventListener('click', (e) => { if (moved > 8) { e.stopPropagation(); e.preventDefault(); } }, true);
     let hov = false; a.addEventListener('pointerenter', () => (hov = true)); a.addEventListener('pointerleave', () => (hov = false)); c.forEach((e, i) => e.addEventListener('focus', () => { if (e.matches(':focus-visible')) { paused = true; pos = i; } }));
     onFrame((dt) => { if (!on) return; ent += (1 - ent) * (1 - Math.exp(-dt * 2.2)); if (drag === null) { v *= Math.exp(-dt * 3.4); pos += v; if (!paused && !hov) pos += dt * .22; } const R = w * 2.5, step = phone() ? 26 : 25, tl = P.live ? (P.x / innerWidth - .5) * 5 : 0, now = `${pos.toFixed(4)}|${ent.toFixed(4)}|${tl.toFixed(2)}|${w}`; if (now === key) return; key = now;
-      c.forEach((e, i) => { let d = ((i - pos) % N + N) % N; if (d > N / 2) d -= N; const ang = d * step * ent, rd = ang * Math.PI / 180; e.style.transform = `translate3d(${(Math.sin(rd) * R).toFixed(2)}px,0,${((Math.cos(rd) - 1) * R * .85).toFixed(2)}px) rotateY(${(-ang * .82 + tl).toFixed(2)}deg)`; e.style.zIndex = 20 - Math.round(Math.abs(d) * 4); e.style.opacity = clamp(3.4 - Math.abs(d)); dims[i].style.opacity = clamp((Math.abs(d) - .6) * .24, 0, .5).toFixed(3); e.style.pointerEvents = Math.abs(d) > 3 ? 'none' : ''; }); }); });
+      // cards that have turned past the edge of the screen are not drawn at all, and nothing is written twice
+      const edge = innerWidth / 2 + 30; for (let i = 0; i < N; i++) { const e = c[i]; let d = ((i - pos) % N + N) % N; if (d > N / 2) d -= N; const ad = Math.abs(d), ang = d * step * ent, rd = ang * Math.PI / 180, x = Math.sin(rd) * R, z3 = (Math.cos(rd) - 1) * R * .85, out = ad > 3.4 || (Math.abs(x) - w * .5) * 1500 / (1500 - z3) > edge; // 1500 is the perspective in the style sheet
+        if (out !== e._out) e.style.visibility = (e._out = out) ? 'hidden' : ''; if (out) continue; e.style.transform = `translate3d(${x.toFixed(2)}px,0,${z3.toFixed(2)}px) rotateY(${(-ang * .82 + tl).toFixed(2)}deg)`;
+        const z = 20 - Math.round(ad * 4), o = clamp(3.4 - ad).toFixed(3), dim = clamp((ad - .6) * .24, 0, .5).toFixed(2); if (z !== e._z) e.style.zIndex = e._z = z; if (o !== e._o) e.style.opacity = e._o = o; if (dim !== e._d) dims[i].style.opacity = e._d = dim; } }); });
 }
 function extras(r) {
   $$('[data-years]', r).forEach((s) => { const b = $$('.yr b', s), a = $$('.yt article', s); let T = [], was = -1; onScroll(s, () => { let i = 0; T.forEach((x, k) => { if (x - y < innerHeight * .5) i = k; }); if (i === was) return; was = i; b.forEach((x, k) => { x.classList.toggle('on', k === i); x.classList.toggle('past', k < i); }); }, () => (T = a.map((x) => x.getBoundingClientRect().top + window.scrollY))); });
@@ -132,7 +135,7 @@ function footer() {
   const f = $('.ft'), st = $$('.seam i', f), soft = $$('.ft-say,.ft-a,.kn', f), path = $('.ft-th path', f), seam = $('.seam', f); let pw = -1, nearW = null; const a = $('.fl-a', f), b = $('.fl-b', f), img = $('[data-ripple]', f), N = st.length; let ph = null;
   const rnd = st.map((_, i) => [Math.sin(i * 91.7) * 60, 200 + Math.abs(Math.sin(i * 37.1)) * 420, Math.sin(i * 13.3) * 540]);
   // the footer picture is fetched when the page is quiet or the footer comes near
-  let asked = false; const ask = () => { if (asked) return; asked = true; io.disconnect(); load(img, false, phone() ? 1.5 : 1).then(() => { if (F && img.naturalWidth) { ph = F.photo(img); pw = -1; dirty = true; } }); }, io = new IntersectionObserver((l) => l[0].isIntersecting && ask(), { rootMargin: '300% 0px' }); io.observe(f); hero.then(() => setTimeout(ask, 6000)); if (F) F.add($('.ft-w', f), { fixed: [.96, .953, .937] });
+  let asked = false; const ask = () => { if (asked) return; asked = true; io.disconnect(); load(img, false, phone() ? 1.5 : 1).then(() => { if (F && img.naturalWidth) { ph = F.photo(img); pw = -1; dirty = true; } }); }, io = new IntersectionObserver((l) => l[0].isIntersecting && ask(), { rootMargin: '300% 0px' }); io.observe(f); hero.then(() => { asked || hint(img); setTimeout(ask, 6000); }); if (F) F.add($('.ft-w', f), { fixed: [.96, .953, .937] });
   const curve = (g, top) => { const n = 40, s = g * g * (3 - 2 * g) * 78, e = 54 * Math.pow(g, 1.5), pts = []; for (let i = 0; i <= n; i++) { const u = i / n, y = 50 + (top ? -1 : 1) * (e + s * Math.sin(u * Math.PI)); // the middle leads, and the corners are past the edge of the screen when g reaches 1
       pts.push(`${(u * 100).toFixed(1)}% ${y.toFixed(2)}%`); } return top ? `polygon(0% 0%,${pts.join(',')},100% 0%)` : `polygon(0% 100%,${pts.join(',')},100% 100%)`; };
   scrollersKeep.push({ el: f, top: 0, b: { top: 0, bottom: 0, height: 0 }, size() { ftOpen = this.top + (this.b.height - innerHeight) * .2; }, f: (r) => { const p = still ? 1 : clamp(-r.top / (r.height - innerHeight)), near = r.top < innerHeight; if (ph) ph.on = near && p > .15; if (near !== nearW) { nearW = near; f.classList.toggle('near', near); } if (!near || p === pw) return; pw = p;
