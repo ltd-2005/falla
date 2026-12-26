@@ -1,6 +1,6 @@
 // Photos arrive before the scroll does: first what is on screen, then what is near, then the rest, nearest first.
 const c = navigator.connection || {}, saver = !!c.saveData, slow = saver || /2g|3g/.test(c.effectiveType || '') || (c.downlink > 0 && c.downlink < 3);
-const wait = (ms) => new Promise((r) => setTimeout(r, ms)), jobs = new WeakMap(), box = (i) => i.closest('.ph,.pill,.pn') || i;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms)), jobs = new WeakMap(), box = (i) => i.closest('.ph,.pill') || i;
 const at = (i) => box(i).getBoundingClientRect(), seen = (r) => r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
 // the smallest file that still covers the frame at up to 2x; the same rule runs inline in the page for the opening photo
 const pick = (i, cap = 2) => { const W = i.dataset.w.split(' ').map(Number), f = i.offsetWidth ? i : box(i), need = Math.max(f.offsetWidth, f.offsetHeight * i.dataset.r) * Math.min(slow ? 1 : cap, devicePixelRatio || 1) * .9; return W.find((w) => w >= need) || W.at(-1); };
@@ -19,7 +19,7 @@ export const add = (i) => now?.add(i); // photos made later, such as the copies 
 export function prime(root) {
   now?.stop(); let live = true; const all = [...root.querySelectorAll('img[data-f]')], rs = all.map(at), on = all.filter((_, k) => seen(rs[k])), rest = all.filter((_, k) => !seen(rs[k]));
   const first = Promise.race([Promise.all(on.map((i) => load(i, true))), wait(2500)]), kids = new WeakMap();
-  const near = new IntersectionObserver((l) => l.forEach((e) => { if (!e.isIntersecting) return; near.unobserve(e.target); const i = kids.get(e.target); if (seen(e.boundingClientRect)) load(i, true); else first.then(() => live && load(i)); }), { rootMargin: '200% 60%' });
+  const near = new IntersectionObserver((l) => l.forEach((e) => { if (!e.isIntersecting) return; near.unobserve(e.target); const i = kids.get(e.target); if (seen(e.boundingClientRect)) load(i, true); else first.then(() => live && load(i)); }), { rootMargin: slow ? '200% 60%' : '400% 100%' });
   const watch = (i) => { kids.set(box(i), i); near.observe(box(i)); }; rest.forEach(watch);
   Promise.all([first, heavy]).then(() => { if (!live || saver) return; const mid = innerHeight / 2, q = rest.filter((i) => !i._w && box(i).getClientRects().length).map((i) => [i, Math.abs(at(i).top - mid)]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
     const next = () => { const i = live && q.shift(); if (i) (i._w ? next() : load(i).then(next)); }; for (let k = slow ? 1 : 4; k--;) next(); });

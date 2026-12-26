@@ -29,7 +29,7 @@ addEventListener('pointermove', (e) => { P.x = e.clientX; P.y = e.clientY; P.liv
 document.addEventListener('pointerleave', () => { if (F) F.m.px = -9999; });
 // positions are measured when the page changes size, never while it scrolls
 const place = (s) => { const r = s.el.getBoundingClientRect(); s.top = r.top + window.scrollY; s.b.height = r.height; s.size?.(); };
-const measure = () => { scrollers.forEach(place); zones = $$('[data-theme]', document.body).map((el) => { const r = el.getBoundingClientRect(), top = r.top + window.scrollY; return { el, top, end: top + r.height, solid: el.matches('.stores,.sh,.ft') }; });
+const measure = () => { scrollers.forEach(place); zones = $$('[data-theme]', document.body).map((el) => { const r = el.getBoundingClientRect(), top = r.top + window.scrollY; return { el, top, end: top + r.height, solid: el.matches('.sh,.ft') }; });
   H = Math.max(1, root.scrollHeight - innerHeight); const h = Math.max(46, innerHeight * innerHeight / root.scrollHeight); th.style.height = h + 'px'; th._r = innerHeight - h - 4; dirty = true; };
 new ResizeObserver(measure).observe(document.body);
 let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { measure(); F?.size(); }, 160); });
@@ -92,12 +92,6 @@ function filters(r, param) {
       if (st) Flip.from(st, { duration: .95, ease: E.io, stagger: .02, absolute: true, onEnter: (e) => gsap.fromTo(e, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: .9, delay: .25, ease: E.out, stagger: .04, clearProps: 'clipPath' }), onLeave: (e) => gsap.to(e, { opacity: 0, duration: .3 }), onComplete: () => { gsap.set(cards, { clearProps: 'opacity,transform' }); measure(); } }); };
     tabs.forEach((t) => t.addEventListener('click', () => go(t.dataset.f))); if (param && tabs.some((t) => t.dataset.f === param)) go(param, true); });
 }
-// three full-height shops: equal first, then one opens at a time and its clothes fly in
-function panels(r) {
-  $$('[data-panels]', r).forEach((s) => { const pn = $$('.pn', s), N = pn.length, cs = pn.map((e) => $$('.card', e)); let key = ''; onScroll(s, (b) => { const p = clamp(-b.top / (b.height - innerHeight)) * (N + .34) - .34, i = p < 0 ? -1 : Math.min(N - 1, Math.floor(p)), q = p - i, n = i < 0 ? 0 : q > .46 ? 3 : q > .31 ? 2 : q > .16 ? 1 : 0; if (key === (key = i + ':' + n)) return; s.classList.toggle('act', i >= 0);
-      pn.forEach((e, k) => { e.classList.toggle('on', k === i); cs[k].forEach((c, j) => { const go = k === i && j < n; c.classList.toggle('go', go); if (go) $('.ph', c).classList.add('in'); }); }); });
-    pn.forEach((e, k) => $('.pn-h', e).addEventListener('click', () => { const top = s.getBoundingClientRect().top + window.scrollY; lenis.scrollTo(top + (s.offsetHeight - innerHeight) * (k + .34 + .72) / (N + .34), { duration: 1.6 }); })); });
-}
 function arcs(r) {
   $$('[data-arc]', r).forEach((s) => { const a = $('.arc', s), c = $$('.arc-c', a), N = c.length, btn = $('[data-pause]', s); let pos = 0, v = 0, on = false, paused = still, drag = null, moved = 0, ent = still ? 1 : 0, w = 0, key = ''; const dims = c.map((e) => { const d = document.createElement('i'); d.className = 'dim'; $('.ph', e).append(d); return d; }), ro = new ResizeObserver(() => (w = c[0].offsetWidth)); ro.observe(c[0]); bin(() => ro.disconnect()); const lab = (t) => $$('.roll span', btn).forEach((x) => (x.textContent = t)); if (paused) lab('Play');
     const io = new IntersectionObserver(([e]) => (on = e.isIntersecting), { threshold: .12 }); io.observe(a); bin(() => io.disconnect()); btn.addEventListener('click', () => { paused = !paused; lab(paused ? 'Play' : 'Pause'); btn.setAttribute('aria-pressed', paused); });
@@ -139,10 +133,11 @@ function footer() {
   const rnd = st.map((_, i) => [Math.sin(i * 91.7) * 60, 200 + Math.abs(Math.sin(i * 37.1)) * 420, Math.sin(i * 13.3) * 540]);
   // the footer picture is fetched when the page is quiet or the footer comes near
   let asked = false; const ask = () => { if (asked) return; asked = true; io.disconnect(); load(img, false, phone() ? 1.5 : 1).then(() => { if (F && img.naturalWidth) { ph = F.photo(img); pw = -1; dirty = true; } }); }, io = new IntersectionObserver((l) => l[0].isIntersecting && ask(), { rootMargin: '300% 0px' }); io.observe(f); hero.then(() => setTimeout(ask, 6000)); if (F) F.add($('.ft-w', f), { fixed: [.96, .953, .937] });
-  const curve = (g, top) => { const n = 24, pts = []; for (let i = 0; i <= n; i++) { const u = i / n, m = Math.sin(u * Math.PI), y = 50 + (top ? -1 : 1) * g * (16 + 46 * Math.pow(m, .8)) ; pts.push(`${(u * 100).toFixed(1)}% ${y.toFixed(2)}%`); } return top ? `polygon(0% 0%,${pts.join(',')},100% 0%)` : `polygon(0% 100%,${pts.join(',')},100% 100%)`; };
+  const curve = (g, top) => { const n = 40, s = g * g * (3 - 2 * g) * 78, e = 54 * Math.pow(g, 1.5), pts = []; for (let i = 0; i <= n; i++) { const u = i / n, y = 50 + (top ? -1 : 1) * (e + s * Math.sin(u * Math.PI)); // the middle leads, and the corners are past the edge of the screen when g reaches 1
+      pts.push(`${(u * 100).toFixed(1)}% ${y.toFixed(2)}%`); } return top ? `polygon(0% 0%,${pts.join(',')},100% 0%)` : `polygon(0% 100%,${pts.join(',')},100% 100%)`; };
   scrollersKeep.push({ el: f, top: 0, b: { top: 0, bottom: 0, height: 0 }, size() { ftOpen = this.top + (this.b.height - innerHeight) * .2; }, f: (r) => { const p = still ? 1 : clamp(-r.top / (r.height - innerHeight)), near = r.top < innerHeight; if (ph) ph.on = near && p > .15; if (near !== nearW) { nearW = near; f.classList.toggle('near', near); } if (!near || p === pw) return; pw = p;
-    const pop = clamp(p / .46), g = clamp((p - .2) / .62), eg = g * g * (3 - 2 * g) * 1.75; st.forEach((e, i) => { const d = Math.abs(i / (N - 1) - .5) * 2, v = clamp((pop - d * .62) / .38), q = rnd[i]; if (e._v === v) return; e._v = v; e.style.transform = v ? `translate(${(q[0] * v).toFixed(1)}px,${(-40 * Math.sin(v * 2.2) + q[1] * v * v).toFixed(1)}px) rotate(${(q[2] * v).toFixed(1)}deg)` : ''; e.style.opacity = v > .85 ? (1 - v) / .15 : 1; });
-    a.style.clipPath = curve(eg, true); b.style.clipPath = curve(eg, false); a.style.visibility = b.style.visibility = g >= 1 ? 'hidden' : ''; a.firstChild.style.opacity = b.firstChild.style.opacity = 1 - clamp(g * 3); const k = clamp((p - .45) / .4); seam.style.visibility = pop >= 1 ? 'hidden' : ''; soft.forEach((e, i) => { const v = clamp(k * 1.7 - i * .08); if (e._v === v) return; e._v = v; e.style.opacity = v; e.style.visibility = v ? '' : 'hidden'; }); path.style.clipPath = `inset(-50% ${100 - k * 100}% -50% 0)`; F?.drama(.12); } });
+    const pop = clamp(p / .46), g = clamp((p - .2) / .62); st.forEach((e, i) => { const d = Math.abs(i / (N - 1) - .5) * 2, v = clamp((pop - d * .62) / .38), q = rnd[i]; if (e._v === v) return; e._v = v; e.style.transform = v ? `translate(${(q[0] * v).toFixed(1)}px,${(-40 * Math.sin(v * 2.2) + q[1] * v * v).toFixed(1)}px) rotate(${(q[2] * v).toFixed(1)}deg)` : ''; e.style.opacity = v > .85 ? (1 - v) / .15 : 1; });
+    a.style.clipPath = curve(g, true); b.style.clipPath = curve(g, false); a.style.visibility = b.style.visibility = g >= 1 ? 'hidden' : ''; a.firstChild.style.opacity = b.firstChild.style.opacity = 1 - clamp(g * 3); const k = clamp((p - .45) / .4); seam.style.visibility = pop >= 1 ? 'hidden' : ''; soft.forEach((e, i) => { const v = clamp(k * 1.7 - i * .08); if (e._v === v) return; e._v = v; e.style.opacity = v; e.style.visibility = v ? '' : 'hidden'; }); path.style.clipPath = `inset(-50% ${100 - k * 100}% -50% 0)`; F?.drama(.12); } });
   $('[data-replay]').addEventListener('click', () => { store.set('falla', ''); go('index.html', { intro: true }); }); $('[data-top]').addEventListener('click', () => lenis.scrollTo(0, { duration: 1.8 }));
 }
 const scrollersKeep = []; let firstPhotos = null;
@@ -189,7 +184,7 @@ addEventListener('popstate', () => { const h = framed ? fromHash() || 'index.htm
 
 function leave() { cleanup.forEach((f) => f()); cleanup = []; frames = []; scrollers = [...scrollersKeep]; F?.drop($('#view')); F?.drama(.12); }
 function enter(first) {
-  const m = $('main'); scrollers = [...scrollersKeep]; firstPhotos = prime(m).first; reveals(m); marquees(m); filters(m, here.split('?c=')[1]); panels(m); arcs(m); extras(m); const s = stage(m); if (first !== undefined) after(m.querySelector('[data-stage]') ? s : Promise.resolve()); if (m.dataset.page !== 'index' && !$('[data-stage]', m)) F?.drama(.3);
+  const m = $('main'); scrollers = [...scrollersKeep]; firstPhotos = prime(m).first; reveals(m); marquees(m); filters(m, here.split('?c=')[1]); arcs(m); extras(m); const s = stage(m); if (first !== undefined) after(m.querySelector('[data-stage]') ? s : Promise.resolve()); if (m.dataset.page !== 'index' && !$('[data-stage]', m)) F?.drama(.3);
   const w = $('[data-hero]', m)?._cl; if (w) first ? intro(w) : (w.go = 1); dirty = true; return s;
 }
 // ---------- the intro: a counter sews the name, then the lights come up ----------

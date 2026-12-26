@@ -23,7 +23,7 @@ function crops(p) {
 const people = list.filter((p) => p.p), pills = list.filter((p) => use[p.slug].pill), bad = people.filter((p) => use[p.slug].pill); if (bad.length) throw Error('people in a pill: ' + bad.map((p) => p.n));
 const one = photos['store-isdal'], md = [`# The 50 photos: prompts and rules
 
-No photo has been generated yet. The site shows drawn placeholders, each with its number. This file is written by \`scripts/prompts.mjs\` from the photo list in \`src/photos.mjs\` and from the frames measured on the built site.
+All 50 photos were generated from these prompts with Gemini and are on the site. Keep the file for replacements: \`npm run photos -- <folder> --mark\` imports new ones and takes the Gemini star out of the corner. This file is written by \`scripts/prompts.mjs\` from the photo list in \`src/photos.mjs\` and from the frames measured on the built site.
 
 ## How to use it
 

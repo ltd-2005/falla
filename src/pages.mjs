@@ -101,10 +101,6 @@ const home = () => `
 
 ${marquee(['hemmed by hand', I('flock'), 'mended for free', I('rut'), 'worn in all weather', I('tove'), 'made in Kvarnholm', I('ebba')])}
 
-<section class="stores" data-theme="ink" data-panels aria-label="Stores"><div class="stores-s">
-  ${stores.slice(0, 3).map((s) => `<article class="pn"><button type="button" class="pn-h" aria-label="Open ${s.name}"></button>${pic(s.img)}<b class="pn-n">${s.n}</b><h2 class="pn-t">${s.name.toLowerCase()}</h2><div class="pn-c"><p>${rich(s.text)}</p>${btn('Visit the shop', `store-${s.id}.html`, 'hot')}</div><div class="pn-r">${s.rail.map((id, i) => card(prod(id), i)).join('')}</div></article>`).join('')}
-</div></section>
-
 <section class="sec rank" data-theme="ink" data-filter><div class="rank-l">${title('This week\'s top ten')}${p('Counted at the tills of all six shops, *every Sunday night*, by whoever loses at cards.')}<div class="fl-b2">${act('All of it', 'data-f="all" aria-pressed="true"', 'tab')}${cats.map((c) => act(c.name, `data-f="${c.id}" aria-pressed="false"`, 'tab')).join('')}</div>${link('See the whole collection', 'collection.html')}</div>
 <div class="rank-g">${products.filter((x) => x.rank).map((x, i) => card(x, i).replace('</figure>', `</figure><b class="no">${x.rank}</b>`)).join('')}</div></section>
 
